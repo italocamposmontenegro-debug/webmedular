@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Médula Interactiva | Diplomado Neurorehabilitación</title>
+  <link rel="manifest" href="pwa/manifest.webmanifest">
+  <meta name="theme-color" content="#ffffff">
+  <style>
+    :root{
+      --bg:#ffffff; --text:#111827; --muted:#6b7280;
+      --blue:#3b82f6; --red:#ef4444; --gray:#6b7280;
+      --panel:#f9fafb; --border:#e5e7eb;
+    }
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial;}
+    header,footer{max-width:1100px;margin:0 auto;padding:16px 20px;}
+    main{max-width:1100px;margin:0 auto;padding:16px 20px;}
+    .hero{display:grid;gap:8px;margin:24px 0;}
+    .hero h1{font-size:clamp(1.6rem,2.5vw,2.2rem);margin:0;}
+    .hero p{color:var(--muted);margin:0;}
+    .card{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px;}
+    nav{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0;}
+    nav a{padding:10px 14px;border:1px solid var(--border);border-radius:10px;text-decoration:none;color:var(--text);background:#fff}
+    nav a.active{border-color:#111827;box-shadow:0 0 0 2px #1118270f;}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;}
+    .chip{padding:8px 12px;border-radius:999px;border:1px solid var(--border);cursor:pointer;background:#fff;}
+    .chip[data-active="true"]{background:#111827;color:#fff;border-color:#111827;}
+    .layout{display:grid;grid-template-columns:1fr 320px;gap:14px}
+    @media (max-width:900px){.layout{grid-template-columns:1fr;} .side{order:-1;}}
+    .panel{position:sticky;top:10px;max-height:80svh;overflow:auto;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px;}
+    .panel h3{margin:8px 0 6px;font-size:18px}
+    .panel p{margin:6px 0;color:#374151;line-height:1.45}
+    .legend{display:flex;gap:10px;flex-wrap:wrap}
+    .legend span{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#374151}
+    .dot{width:14px;height:14px;border-radius:3px;display:inline-block}
+    .dot.blue{background:var(--blue)} .dot.red{background:var(--red)} .dot.gray{background:var(--gray)}
+    .search{flex:1;min-width:240px;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+    .search input{border:none;outline:none;flex:1;font-size:14px}
+    .svgWrap{background:#fff;border:1px solid var(--border);border-radius:12px;padding:8px;display:flex;justify-content:center;align-items:center}
+    .svgWrap svg{max-width:100%;height:auto}
+    .btn{padding:10px 14px;border-radius:10px;border:1px solid var(--border);background:#fff;cursor:pointer}
+    .muted{color:var(--muted)}
+    .footer-note{font-size:13px;color:var(--muted)}
+    .toast{position:fixed;bottom:16px;right:16px;background:#111827;color:#fff;padding:10px 12px;border-radius:10px;display:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hero">
+      <h1>Médula Interactiva — Vías y Funciones</h1>
+      <p>Explora la médula espinal desde un corte transversal y una vista anterior. Haz click en cada región para conocer su nombre, anatomía y función.</p>
+    </div>
+    <nav>
+      <a href="#/transversal" id="link-trans">Corte transversal</a>
+      <a href="#/anterior" id="link-ant">Vista anterior</a>
+      <a href="#/quiz" id="link-quiz">Quiz</a>
+    </nav>
+  </header>
+  <main id="app">
+    <!-- App renders here -->
+  </main>
+  <footer>
+    <div class="footer-note">Recurso educativo para diplomado universitario. No sustituye evaluación clínica. PWA: disponible offline.</div>
+  </footer>
+  <div class="toast" id="toast">Copiado</div>
+
+  <script>
+  // Simple SPA router
+  const routes = {
+    '/transversal': renderTransversal,
+    '/anterior': renderAnterior,
+    '/quiz': renderQuiz,
+    '/': renderTransversal
+  };
+
+  let state = {
+    vias: [],
+    filtro: new Set(['Ascendente','Descendente','Intersegmentaria']),
+    seleccion: null,
+    busqueda: ''
+  };
+
+  function $(sel, el=document){ return el.querySelector(sel); }
+  function $all(sel, el=document){ return [...el.querySelectorAll(sel)]; }
+
+  async function loadData(){
+    const res = await fetch('data/vias.json');
+    const data = await res.json();
+    state.vias = data.vias;
+  }
+
+  function setActiveLink(){
+    $('#link-trans').classList.toggle('active', location.hash === '#/transversal' || location.hash === '');
+    $('#link-ant').classList.toggle('active', location.hash === '#/anterior');
+    $('#link-quiz').classList.toggle('active', location.hash === '#/quiz');
+  }
+
+  function router(){
+    setActiveLink();
+    const path = location.hash.replace('#','') || '/transversal';
+    const view = routes[path] || routes['/'];
+    view();
+  }
+
+  function renderToolbar(container){
+    const bar = document.createElement('div');
+    bar.className = 'toolbar';
+
+    const search = document.createElement('div');
+    search.className = 'search';
+    search.innerHTML = '<span>🔎</span><input placeholder="Buscar estructura… (ej: corticoespinal)" />';
+    const input = search.querySelector('input');
+    input.value = state.busqueda;
+    input.oninput = (e)=>{
+      state.busqueda = e.target.value.toLowerCase();
+      // Re-render current view
+      router();
+    };
+    bar.appendChild(search);
+
+    const chips = [
+      {label:'Ascendentes', key:'Ascendente', color:'var(--blue)'},
+      {label:'Descendentes', key:'Descendente', color:'var(--red)'},
+      {label:'Intersegmentarias', key:'Intersegmentaria', color:'var(--gray)'}
+    ];
+    chips.forEach(c=>{
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.style.borderColor = c.color;
+      chip.dataset.active = state.filtro.has(c.key);
+      chip.textContent = c.label;
+      chip.onclick = ()=>{
+        if(state.filtro.has(c.key)) state.filtro.delete(c.key); else state.filtro.add(c.key);
+        chip.dataset.active = state.filtro.has(c.key);
+        router();
+      };
+      bar.appendChild(chip);
+    });
+
+    container.appendChild(bar);
+  }
+
+  function makeLayout(){
+    const wrap = document.createElement('div');
+    wrap.className = 'layout';
+    const left = document.createElement('div');
+    const right = document.createElement('aside');
+    right.className = 'side';
+
+    wrap.appendChild(left);
+    wrap.appendChild(right);
+    return {wrap,left,right};
+  }
+
+  function renderLegend(parent){
+    const legend = document.createElement('div');
+    legend.className='legend';
+    legend.innerHTML = `
+      <span><i class="dot red"></i> Descendentes</span>
+      <span><i class="dot blue"></i> Ascendentes</span>
+      <span><i class="dot gray"></i> Intersegmentarias</span>
+    `;
+    parent.appendChild(legend);
+  }
+
+  async function renderTransversal(){
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'card';
+    renderToolbar(card);
+    const {wrap,left,right} = makeLayout();
+    const svgWrap = document.createElement('div');
+    svgWrap.className = 'svgWrap';
+    svgWrap.innerHTML = await (await fetch('assets/medula_transversal.svg')).text();
+    left.appendChild(svgWrap);
+
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.innerHTML = '<h3>Selecciona una estructura</h3><p class="muted">Haz click en una región del corte transversal para ver nombre, anatomía y función. Usa la búsqueda o los filtros para enfocar.</p>';
+    right.appendChild(panel);
+
+    renderLegend(card);
+    card.appendChild(wrap);
+    app.appendChild(card);
+
+    // Wire hotspots with data
+    bindSvg(svgWrap, panel, 'transversal');
+  }
+
+  async function renderAnterior(){
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'card';
+    renderToolbar(card);
+    const {wrap,left,right} = makeLayout();
+    const svgWrap = document.createElement('div');
+    svgWrap.className = 'svgWrap';
+    svgWrap.innerHTML = await (await fetch('assets/medula_anterior.svg')).text();
+    left.appendChild(svgWrap);
+
+    const panel = document.createElement('div');
+    panel.className = 'panel';
+    panel.innerHTML = '<h3>Selecciona una vía</h3><p class="muted">Filtra por tipo para resaltar vías ascendentes, descendentes o intersegmentarias. Haz click en una trayectoria para ver detalles.</p>';
+    right.appendChild(panel);
+
+    renderLegend(card);
+    card.appendChild(wrap);
+    app.appendChild(card);
+
+    bindSvg(svgWrap, panel, 'anterior');
+  }
+
+  function bindSvg(svgWrap, panel, mode){
+    const svg = svgWrap.querySelector('svg');
+    // Make all paths focusable and labelled
+    const idSet = new Set(state.vias.map(v=>v.id));
+    svg.querySelectorAll('[id]').forEach(el=>{
+      const id = el.getAttribute('id');
+      if(!idSet.has(id)) return;
+      el.setAttribute('tabindex','0');
+      el.setAttribute('role','button');
+      const meta = state.vias.find(v=>v.id===id);
+      el.setAttribute('aria-label', meta ? meta.nombre : id);
+    });
+
+    function applyFilters(){
+      svg.querySelectorAll('[id]').forEach(el=>{
+        const id = el.getAttribute('id');
+        const meta = state.vias.find(v=>v.id===id);
+        if(!meta) return;
+        const passType = state.filtro.has(meta.tipo);
+        const passSearch = !state.busqueda || (
+          meta.nombre.toLowerCase().includes(state.busqueda) ||
+          meta.funcion.toLowerCase().includes(state.busqueda) ||
+          meta.anatomia.toLowerCase().includes(state.busqueda)
+        );
+        const visible = passType && passSearch;
+        el.style.opacity = visible ? '0.9' : '0.2';
+        el.style.pointerEvents = visible ? 'auto' : 'none';
+      });
+    }
+    applyFilters();
+
+    function selectId(id){
+      const meta = state.vias.find(v=>v.id===id);
+      if(!meta) return;
+      state.seleccion = meta.id;
+      // highlight selection
+      svg.querySelectorAll('[id]').forEach(el=>{
+        if(!idSet.has(el.id)) return;
+        el.classList.toggle('hover', el.id===id);
+        if(el.id===id){ el.style.opacity='1'; }
+      });
+      // render panel
+      panel.innerHTML = `
+        <h3>${meta.nombre}</h3>
+        <p><strong>Tipo:</strong> ${meta.tipo}</p>
+        <p><strong>Anatomía:</strong> ${meta.anatomia}</p>
+        <p><strong>Función:</strong> ${meta.funcion}</p>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" id="btn-copy">Copiar descripción</button>
+          <button class="btn" id="btn-switch">Ver en ${location.hash==="#/anterior"?"corte transversal":"vista anterior"}</button>
+        </div>
+      `;
+      $('#btn-copy', panel).onclick = ()=>{
+        navigator.clipboard.writeText(`${meta.nombre} — ${meta.funcion}`);
+        const t = document.getElementById('toast'); t.style.display='block';
+        setTimeout(()=>t.style.display='none', 1200);
+      };
+      $('#btn-switch', panel).onclick = ()=>{
+        const target = (location.hash==="#/anterior") ? '#/transversal' : '#/anterior';
+        location.hash = target;
+        // on next view, auto-select same id
+        setTimeout(()=>{
+          const newSvg = document.querySelector('main .svgWrap svg');
+          const el = newSvg && newSvg.querySelector('#'+meta.id);
+          if(el){
+            el.dispatchEvent(new Event('click'));
+          }
+        }, 120);
+      };
+    }
+
+    svg.addEventListener('click', (e)=>{
+      const el = e.target.closest('[id]');
+      if(!el) return;
+      const id = el.getAttribute('id');
+      if(state.vias.find(v=>v.id===id)){
+        selectId(id);
+      }
+    });
+    svg.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' || e.key===' '){
+        const el = e.target.closest('[id]');
+        if(!el) return;
+        const id = el.getAttribute('id');
+        if(state.vias.find(v=>v.id===id)){
+          e.preventDefault();
+          selectId(id);
+        }
+      }
+    });
+  }
+
+  function renderQuiz(){
+    const app = document.getElementById('app');
+    app.innerHTML = '';
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = '<h2>Quiz</h2><p class="muted">Evalúa tus conocimientos: nombre ↔ función. 6 preguntas aleatorias.</p>';
+    const qwrap = document.createElement('div');
+    qwrap.style.display='grid'; qwrap.style.gap='10px';
+
+    const pool = [...state.vias];
+    pool.sort(()=>Math.random()-0.5);
+    const selected = pool.slice(0,6);
+
+    let score = 0; let total = selected.length;
+
+    selected.forEach((meta, idx)=>{
+      const block = document.createElement('div');
+      block.style.border='1px solid var(--border)'; block.style.borderRadius='10px'; block.style.padding='10px'; block.style.background='#fff';
+      // options:
+      const options = [meta, ...sampleOthers(meta, state.vias, 3)];
+      options.sort(()=>Math.random()-0.5);
+      block.innerHTML = `
+        <div><strong>${idx+1}.</strong> ¿Cuál es la función principal de <em>${meta.nombre}</em>?</div>
+        <div style="display:grid;gap:6px;margin-top:8px">
+          ${options.map((o,i)=>`<button class="btn opt" data-correct="${o.id===meta.id}">${o.funcion}</button>`).join('')}
+        </div>
+        <div class="muted" style="margin-top:6px" data-role="feedback"></div>
+      `;
+      $all('.opt', block).forEach(btn=>{
+        btn.onclick = ()=>{
+          if(btn.dataset.done) return;
+          btn.dataset.done = '1';
+          const correct = btn.dataset.correct==='true';
+          if(correct){ score++; btn.style.borderColor='green'; }
+          else{ btn.style.borderColor='var(--red)'; }
+          const fb = $('[data-role="feedback"]', block);
+          fb.textContent = correct ? '✅ Correcto' : `❌ Incorrecto — Respuesta: ${meta.funcion}`;
+          persistScore();
+        };
+      });
+      qwrap.appendChild(block);
+    });
+
+    function sampleOthers(meta, arr, n){
+      const alt = arr.filter(v=>v.id!==meta.id);
+      alt.sort(()=>Math.random()-0.5);
+      return alt.slice(0,n);
+    }
+    function persistScore(){
+      const prev = JSON.parse(localStorage.getItem('quizScore')||'{}');
+      prev.last = {score, total, ts: Date.now()};
+      localStorage.setItem('quizScore', JSON.stringify(prev));
+      $('#score').textContent = `${score} / ${total}`;
+    }
+
+    const head = document.createElement('div');
+    head.style.display='flex'; head.style.justifyContent='space-between'; head.style.alignItems='center'; head.style.margin='10px 0';
+    head.innerHTML = `<div><strong>Puntaje:</strong> <span id="score">0 / ${total}</span></div>
+    <button class="btn" id="restart">Reiniciar</button>`;
+    card.appendChild(head);
+
+    $('#restart', head).onclick = ()=>{ renderQuiz(); };
+
+    card.appendChild(qwrap);
+    app.appendChild(card);
+  }
+
+  async function start(){
+    await loadData();
+    if ('serviceWorker' in navigator) {
+      try { navigator.serviceWorker.register('pwa/sw.js'); } catch(e){ /* ignore */ }
+    }
+    window.addEventListener('hashchange', router);
+    router();
+  }
+  start();
+  </script>
+</body>
+</html>

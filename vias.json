@@ -1,0 +1,137 @@
+{
+  "vias": [
+    {
+      "id": "corticoespinal_lateral",
+      "nombre": "Tracto corticoespinal lateral",
+      "tipo": "Descendente",
+      "anatomia": "Se ubica en el cordón lateral; desciende desde la corteza motora contralateral y cruza en la decusación piramidal.",
+      "funcion": "Movimiento voluntario fino y preciso de extremidades distales."
+    },
+    {
+      "id": "corticoespinal_anterior",
+      "nombre": "Tracto corticoespinal anterior",
+      "tipo": "Descendente",
+      "anatomia": "Cordón anterior; fibras mayormente ipsilaterales que cruzan a nivel segmentario.",
+      "funcion": "Control postural y de tronco; coordinación bilateral."
+    },
+    {
+      "id": "rubroespinal",
+      "nombre": "Tracto rubroespinal",
+      "tipo": "Descendente",
+      "anatomia": "Origen en núcleo rojo mesencefálico; desciende por el cordón lateral.",
+      "funcion": "Facilita flexores e inhibe extensores; apoyo al sistema piramidal."
+    },
+    {
+      "id": "vestibuloespinal",
+      "nombre": "Tracto vestibuloespinal",
+      "tipo": "Descendente",
+      "anatomia": "Desde núcleos vestibulares; recorre el cordón anterior.",
+      "funcion": "Tono extensor y equilibrio postural reflejo."
+    },
+    {
+      "id": "reticuloespinal_lateral",
+      "nombre": "Tracto reticuloespinal lateral",
+      "tipo": "Descendente",
+      "anatomia": "Desde formación reticular; desciende por el cordón lateral.",
+      "funcion": "Modula tono y reflejos posturales; contribuye a la locomoción automática."
+    },
+    {
+      "id": "reticuloespinal_medial",
+      "nombre": "Tracto reticuloespinal medial",
+      "tipo": "Descendente",
+      "anatomia": "Cordón anterior; proyecciones bilaterales.",
+      "funcion": "Ajustes posturales anticipatorios; control del tono axial."
+    },
+    {
+      "id": "tectoespinal",
+      "nombre": "Tracto tectoespinal",
+      "tipo": "Descendente",
+      "anatomia": "Origen en colículo superior; desciende anteromedial a segmentos cervicales.",
+      "funcion": "Reflejos de orientación de cabeza/cuello a estímulos visuales/auditivos."
+    },
+    {
+      "id": "flm",
+      "nombre": "Fascículo longitudinal medial",
+      "tipo": "Descendente",
+      "anatomia": "Haz medial que conecta núcleos oculomotores con médula cervical.",
+      "funcion": "Coordinación oculocefálica y vestibular."
+    },
+    {
+      "id": "espinocerebeloso_posterior",
+      "nombre": "Tracto espinocerebeloso posterior",
+      "tipo": "Ascendente",
+      "anatomia": "Cordón lateral posterior; entra a cerebelo por pedúnculo inferior.",
+      "funcion": "Propiocepción inconsciente para coordinación fina."
+    },
+    {
+      "id": "espinocerebeloso_anterior",
+      "nombre": "Tracto espinocerebeloso anterior",
+      "tipo": "Ascendente",
+      "anatomia": "Cordón lateral anterolateral; cruza y re-cruza hacia cerebelo.",
+      "funcion": "Copia eferente y propiocepción para ajustes globales de la marcha."
+    },
+    {
+      "id": "espinoolivar",
+      "nombre": "Tracto espinoolivar",
+      "tipo": "Ascendente",
+      "anatomia": "Fibras que ascienden hacia la oliva inferior.",
+      "funcion": "Aprendizaje/modulación motora a través del circuito olivo-cerebeloso."
+    },
+    {
+      "id": "espinotalamico",
+      "nombre": "Tracto espinotalámico",
+      "tipo": "Ascendente",
+      "anatomia": "Cordón anterolateral; somatotopía laminar.",
+      "funcion": "Dolor y temperatura; influye en reflejos y ajustes posturales ante nocicepción."
+    },
+    {
+      "id": "fasciculo_gracil",
+      "nombre": "Fascículo grácil (columna dorsal)",
+      "tipo": "Ascendente",
+      "anatomia": "Medial en columnas dorsales (miembros inferiores).",
+      "funcion": "Tacto fino y propiocepción para control preciso de MI."
+    },
+    {
+      "id": "fasciculo_cuneiforme",
+      "nombre": "Fascículo cuneiforme (columna dorsal)",
+      "tipo": "Ascendente",
+      "anatomia": "Lateral en columnas dorsales (miembros superiores).",
+      "funcion": "Tacto fino y propiocepción para ajustes de precisión en MS."
+    },
+    {
+      "id": "interfascicular",
+      "nombre": "Fascículo interfascicular",
+      "tipo": "Ascendente",
+      "anatomia": "Asociado a columnas dorsales.",
+      "funcion": "Soporte a integración somatosensorial fina."
+    },
+    {
+      "id": "tracto_posterolateral",
+      "nombre": "Tracto posterolateral (de Lissauer)",
+      "tipo": "Ascendente",
+      "anatomia": "Borde dorsal lateral; fibras que ascienden/ descienden pocos segmentos.",
+      "funcion": "Entrada nociceptiva segmentaria y modulación refleja."
+    },
+    {
+      "id": "fasciculo_propius_anterior",
+      "nombre": "Fascículo propio anterior",
+      "tipo": "Intersegmentaria",
+      "anatomia": "Periférico a la sustancia gris anterior.",
+      "funcion": "Coordinación de reflejos multisegmentarios."
+    },
+    {
+      "id": "fasciculo_propius_lateral",
+      "nombre": "Fascículo propio lateral",
+      "tipo": "Intersegmentaria",
+      "anatomia": "Periférico a la sustancia gris lateral.",
+      "funcion": "Integración de sinergias locomotoras."
+    },
+    {
+      "id": "septomarginal",
+      "nombre": "Fascículo septomarginal",
+      "tipo": "Intersegmentaria",
+      "anatomia": "Cordón dorsal periférico.",
+      "funcion": "Coordinación intramedular de postura y marcha."
+    }
+  ]
+}
